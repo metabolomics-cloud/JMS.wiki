@@ -2,6 +2,55 @@
 
 for parsing, see `jms.utils.hmdb`.
 
+## Produce desired compound JSON
+
+- Yet to get properties like logP
+
+```
+>>> from parse_hmdb4 import * 
+>>> 
+>>> import os
+>>> files = [f for f in os.listdir('.') if '.xml' in f]
+>>> files
+['HMDB4_part2.xml', 'HMDB4_part3.xml', 'HMDB4_part1.xml', 'HMDB4_part4.xml', 'HMDB4_part5.xml']
+>>> myResults = []  
+>>> wanted = ['accession', 'name', 'chemical_formula', 'monisotopic_molecular_weight', 'smiles', 'inchikey', 'pubchem_compound_id', 'kegg_id', 'chebi_id',]
+>>> 
+>>> for f in files:
+...   myResults += parse_a_file(f, wanted)
+... 
+Found 17478 entries.
+Found 21801 entries.
+Found 22506 entries.
+Found 21667 entries.
+Found 30770 entries.
+>>> myResults[0]
+{'accession': 'HMDB0042003', 'name': 'Pyronaridine', 'chemical_formula': 'C29H32ClN5O2', 'monisotopic_molecular_weight': '517.224453', 'smiles': 'COC1=CC=C2NC3=C(C=CC(Cl)=C3)C(N=C3C=C(CN4CCCC4)C(=O)C(CN4CCCC4)=C3)=C2N1', 'inchikey': 'YFYLPWJKCSESGB-UHFFFAOYSA-N', 'pubchem_compound_id': '5485198', 'kegg_id': '', 'chebi_id': ''}
+>>> 
+>>> 
+>>> new = []
+>>> for R in myResults:
+...   if R['monisotopic_molecular_weight']:
+...     new.append( {'primary_id': R['accession'], 'primary_db': 'HMDB', 'name': R['name'], 'neutral_formula': R['chemical_formula'], 'neutral_formula_mass': float(R['monisotopic_molecular_weight']), 'SMILES': R['smiles'], 'inchikey': R['inchikey'], 'other_ids': {'PubChem': R['pubchem_compound_id'], 'KEGG': R['kegg_id'], 'ChEBI': R['chebi_id'],}} )
+... 
+>>> len(new)
+114202
+>>> len(myResults)
+114222
+>>> 
+>>> new[445]
+{'primary_id': 'HMDB0042472', 'primary_db': 'HMDB', 'name': 'TG(14:0/22:1(13Z)/22:4(7Z,10Z,13Z,16Z))', 'neutral_formula': 'C61H108O6', 'neutral_formula_mass': 936.814591198, 'SMILES': '[H][C@](COC(=O)CCCCCCCCCCCCC)(COC(=O)CCCCC\\C=C/C\\C=C/C\\C=C/C\\C=C/CCCCC)OC(=O)CCCCCCCCCCC\\C=C/CCCCCCCC', 'inchikey': 'NDYSJNXSSRKHCQ-LHDKJNFNSA-N', 'other_ids': {'PubChem': '131753609', 'KEGG': '', 'ChEBI': ''}}
+>>> 
+>>> import json
+>>> 
+>>> with open('list_compounds_HMDB4.json', 'w', encoding='utf-8') as f:
+...   json.dump(new, f, ensure_ascii=False, indent=2)
+... 
+
+```
+
+
+## Old script getting short format
 ```
 shuzhao@red5:~$ ipython3
 Python 3.8.10 (default, Jun  2 2021, 10:49:15) 
